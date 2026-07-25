@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheno Label</title>
+<meta name="theme-color" content="#0d0618">
+<link rel="manifest" href="manifest.json">
+
+<style>
+
+  :root{
+    --bg-deep: #0d0618;
+    --bg-mid: #1a0b2e;
+    --bg-card: #221336;
+    --purple: #7c3aed;
+    --purple-soft: #a855f7;
+    --pink: #ff1493;
+    --gold: #d4af37;
+    --gold-light: #f5d576;
+    --text: #ffffff;
+    --text-dim: rgba(255,255,255,0.55);
+    --text-faint: rgba(255,255,255,0.35);
+    --border: rgba(255,255,255,0.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body{
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button{
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+  }
+
+  img{ max-width:100%; display:block; }
+
+  /* ================= SPLASH ================= */
+
+  .splash{
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(circle at 50% 30%, var(--bg-mid) 0%, var(--bg-deep) 60%, #05030a 100%);
+  }
+
+  .splash-content{ display:flex; flex-direction:column; align-items:center; gap:26px; }
+
+  .splash-ring{ position:relative; width:100px; height:100px; display:flex; align-items:center; justify-content:center; }
+
+  .splash-ring::before{
+    content:""; position:absolute; inset:0; border-radius:50%;
+    border:3px solid rgba(212,175,55,0.15);
+  }
+
+  .splash-ring::after{
+    content:""; position:absolute; inset:0; border-radius:50%;
+    border:3px solid transparent;
+    border-top-color: var(--gold);
+    border-right-color: var(--gold);
+    animation: splashSpin 1.4s linear infinite;
+  }
+
+  .splash-logo-img{
+    width:76px; height:76px; border-radius:50%;
+    object-fit:cover; background:#fff;
+    filter: drop-shadow(0 0 12px rgba(212,175,55,0.5));
+    animation: splashPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes splashSpin{ to{ transform:rotate(360deg); } }
+  @keyframes splashPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.08); } }
+
+  .splash-brand{ text-align:center; }
+  .splash-brand h1{ font-size:22px; font-weight:700; letter-spacing:.5px; margin-bottom:4px; }
+  .splash-brand h1 span{
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .splash-brand p{ color:var(--text-dim); font-size:13px; letter-spacing:1px; }
+
+  .splash-bar-track{ width:200px; height:5px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden; }
+  .splash-bar-fill{
+    height:100%; width:0%;
+    background: linear-gradient(90deg, var(--purple-soft), var(--gold));
+    border-radius:10px;
+    animation: splashFill 2.4s ease-in-out forwards;
+  }
+  @keyframes splashFill{ 0%{width:0%;} 70%{width:90%;} 100%{width:100%;} }
+
+  .splash-status{ color:var(--text-faint); font-size:12px; }
+
+  .splash.fade-out{ animation: splashFadeOut .5s ease forwards; }
+  @keyframes splashFadeOut{ to{ opacity:0; visibility:hidden; } }
+
+  /* ================= VIEWS ================= */
+
+  #login.hidden-view, #app.hidden-view{ display:none !important; }
+
+  /* ================= LOGIN ================= */
+
+  .login{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding: 40px 24px;
+    background: radial-gradient(circle at 50% 20%, var(--bg-mid) 0%, var(--bg-deep) 70%);
+  }
+
+  .app-logo{
+    width:84px; height:84px; border-radius:50%;
+    background:#fff; margin-bottom:22px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:38px;
+    box-shadow: 0 0 30px rgba(255,20,147,0.35);
+  }
+
+  .login h1{ font-size:24px; margin-bottom:10px; }
+  .login p{ color:var(--text-dim); font-size:14px; margin-bottom:32px; }
+
+  .main-btn{
+    width:100%; max-width:320px;
+    padding:15px 20px;
+    border-radius:14px;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    color:#fff; font-weight:700; font-size:15px;
+    margin-bottom:12px;
+    box-shadow: 0 8px 20px rgba(255,20,147,0.25);
+  }
+
+  .second-btn{
+    width:100%; max-width:320px;
+    padding:15px 20px;
+    border-radius:14px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color:#fff; font-weight:600; font-size:15px;
+    margin-bottom:24px;
+  }
+
+  .gift{
+    font-size:13px; color:var(--text-dim);
+    background: var(--bg-card);
+    border:1px solid rgba(212,175,55,0.25);
+    padding:10px 18px; border-radius:30px;
+  }
+  .gift strong{ color:var(--gold-light); }
+
+  .login-input{
+    width:100%; max-width:320px;
+    padding:14px 16px;
+    border-radius:12px;
+    background: var(--bg-card);
+    border:1px solid var(--border);
+    color:#fff; font-size:14px;
+    margin-bottom:12px;
+  }
+  .login-input::placeholder{ color: var(--text-faint); }
+  .login-error{
+    width:100%; max-width:320px;
+    color:#ff6b6b; font-size:12px;
+    min-height:16px; margin-bottom:6px;
+    text-align:left;
+  }
+
+  /* ================= APP SHELL ================= */
+
+  .app{ padding-bottom:90px; min-height:100vh; }
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px;
+    position:sticky; top:0; z-index:50;
+    background: rgba(13,6,24,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  header .logo{ font-weight:700; font-size:16px; }
+  header .wallet{
+    background: linear-gradient(90deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));
+    border:1px solid rgba(212,175,55,0.3);
+    color: var(--gold-light);
+    padding:6px 14px; border-radius:20px; font-weight:700; font-size:13px;
+  }
+
+  .profile-mini{
+    display:flex; align-items:center; gap:12px;
+    padding:16px 20px;
+  }
+  .profile-mini .avatar{
+    width:44px; height:44px; border-radius:50%;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .profile-mini h3{ font-size:15px; }
+  .profile-mini p{ font-size:12px; color:var(--text-dim); }
+
+  .home{ padding: 0 20px; }
+
+  .hero-card{
+    background: linear-gradient(135deg, rgba(255,20,147,0.15), rgba(124,58,237,0.15));
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:24px;
+    margin-bottom:28px;
+  }
+  .hero-card h1{ font-size:19px; margin-bottom:8px; line-height:1.3; }
+  .hero-card p{ font-size:13px; color:var(--text-dim); margin-bottom:18px; }
+  .hero-card .main-btn{ max-width:none; margin-bottom:0; }
+
+  .section-title{
+    font-size:14px; font-weight:700;
+    color:var(--text-dim);
+    text-transform:uppercase; letter-spacing:0.5px;
+    margin: 28px 0 14px;
+  }
+
+  .cards{ display:flex; gap:14px; overflow-x:auto; padding-bottom:6px; }
+  .music-card{
+    flex: 0 0 150px;
+    background: var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    overflow:hidden;
+  }
+  .music-card img{ width:100%; height:100px; object-fit:cover; background:#333; }
+  .music-card h3{ font-size:14px; padding:10px 12px 2px; }
+  .music-card p{ font-size:11px; color:var(--text-dim); padding:0 12px 10px; }
+  .music-card .small-btn{
+    width:calc(100% - 24px); margin:0 12px 12px;
+    background: rgba(255,20,147,0.15);
+    color:#fff; border:1px solid rgba(255,20,147,0.3);
+    padding:8px; border-radius:10px; font-size:12px; font-weight:600;
+  }
+
+  .feature-card, .teleport-card, .ci-card, .studio-card, .battle-card,
+  .community-card, .collab-card, .ranking-card, .wallet-card,
+  .profile-card, .premium-box, .settings-card{
+    background: var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:14px;
+  }
+
+  .premium-card{ border-color: rgba(212,175,55,0.35); background: linear-gradient(135deg, rgba(212,175,55,0.1), var(--bg-card)); }
+
+  .feature-card h2, .teleport-card h2, .ci-card h2, .studio-card h2,
+  .battle-card h2, .community-card h2, .collab-card h2, .ranking-card h2,
+  .wallet-card h2, .profile-card h2, .premium-box h2{
+    font-size:16px; margin-bottom:6px;
+  }
+  .feature-card p, .teleport-card p, .ci-card p, .battle-card p,
+  .community-card p, .collab-card p, .ranking-card p{
+    font-size:13px; color:var(--text-dim); margin-bottom:14px;
+  }
+
+  .teleport-card .price{
+    display:inline-block; background:rgba(255,20,147,0.15);
+    color:#ff69b4; padding:6px 14px; border-radius:20px;
+    font-size:13px; font-weight:700; margin-bottom:14px;
+  }
+  .teleport-card .reward{
+    margin-top:14px; font-size:12px; color: var(--gold-light);
+  }
+
+  .audio-buttons, .studio-buttons, .ci-options, .settings-card{
+    display:flex; flex-wrap:wrap; gap:10px;
+  }
+  .audio-buttons button, .studio-buttons button, .settings-card button{
+    flex: 1 1 auto;
+    background: rgba(255,255,255,0.06);
+    border:1px solid var(--border);
+    color:#fff; padding:12px; border-radius:12px; font-size:13px;
+  }
+
+  .ci-avatar{
+    width:50px; height:50px; border-radius:50%;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px; margin-bottom:12px;
+  }
+  .ci-options{ margin-bottom:14px; }
+  .ci-options button{
+    flex: 1 1 calc(50% - 5px);
+    background: rgba(124,58,237,0.15);
+    border:1px solid rgba(124,58,237,0.3);
+    color:#fff; padding:12px 8px; border-radius:12px;
+    font-size:12px; text-align:center; line-height:1.5;
+  }
+  .offline{
+    font-size:11px; color:var(--text-faint);
+    border-top:1px solid var(--border); padding-top:12px;
+  }
+
+  .rank{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 0; font-size:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .rank:last-of-type{ border-bottom:none; }
+  .rank span{ color: var(--gold-light); font-weight:700; }
+
+  .wallet-card{ text-align:center; }
+  .big-coins{ font-size:32px; font-weight:800; color:var(--gold-light); margin:10px 0 16px; }
+  .wallet-card p{ font-size:12px; color:var(--text-dim); margin-bottom:4px; }
+  .wallet-card .main-btn{ margin-top:14px; max-width:none; }
+
+  .profile-card{ text-align:center; }
+  .big-avatar{
+    width:76px; height:76px; border-radius:50%;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    display:flex; align-items:center; justify-content:center;
+    font-size:34px; margin:0 auto 14px;
+  }
+  .profile-card p{ font-size:13px; color:var(--text-dim); margin-bottom:16px; }
+  .profile-stats{ display:flex; justify-content:center; gap:28px; margin-bottom:18px; }
+  .profile-stats strong{ display:block; font-size:18px; }
+  .profile-stats div{ font-size:11px; color:var(--text-dim); }
+  .profile-card .main-btn{ max-width:none; }
+
+  .premium-box{ border-color: rgba(212,175,55,0.3); }
+  .premium-box ul{ list-style:none; margin:14px 0; }
+  .premium-box li{ font-size:13px; color:var(--text-dim); padding:6px 0; }
+  .premium-box .main-btn{ max-width:none; background: linear-gradient(90deg, var(--gold), #b8860b); }
+
+  .post-stats{ display:flex; gap:16px; font-size:12px; color:var(--text-dim); margin-bottom:14px; }
+
+  .settings-card button{ flex: 1 1 calc(50% - 5px); text-align:left; }
+
+  /* ================= BOTTOM NAV ================= */
+
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0;
+    display:flex; justify-content:space-around; align-items:center;
+    background: rgba(13,6,24,0.95);
+    backdrop-filter: blur(10px);
+    border-top:1px solid var(--border);
+    padding:10px 6px calc(10px + env(safe-area-inset-bottom));
+    z-index:100;
+  }
+  .bottom-nav button{
+    background:none; color:var(--text-faint);
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:10px; padding:4px 8px;
+  }
+  .bottom-nav button span{ font-size:19px; }
+  .bottom-nav button.nav-active{ color: var(--gold-light); font-weight:700; }
+  .bottom-nav .create-btn span{
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    width:38px; height:38px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:#fff;
+    margin-top:-16px;
+    box-shadow: 0 6px 16px rgba(255,20,147,0.4);
+  }
+
+  /* ================= TOAST ================= */
+
+  .cheno-toast{
+    position:fixed; left:50%; bottom:90px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-mid);
+    color:#fff;
+    border:1px solid rgba(212,175,55,0.4);
+    padding:12px 20px; border-radius:30px;
+    font-size:13px; z-index:10000;
+    opacity:0; pointer-events:none;
+    transition: opacity .25s ease, transform .25s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    white-space:nowrap; max-width:90vw;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .cheno-toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  /* ================= MODAL ================= */
+
+  .cheno-modal-overlay{
+    position:fixed; inset:0; z-index:10001;
+    background: rgba(0,0,0,0.6);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  .cheno-modal{
+    background: var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+    max-width:360px; width:100%;
+    max-height:78vh; overflow-y:auto;
+  }
+  .cheno-modal h3{ font-size:17px; margin-bottom:14px; }
+  .cheno-modal .cheno-modal-close{
+    display:block; margin-top:16px;
+    background: rgba(255,255,255,0.08);
+    color:#fff; padding:10px; border-radius:10px;
+    text-align:center; font-size:13px; width:100%;
+  }
+  .cheno-modal p{ font-size:13px; color:var(--text-dim); line-height:1.7; white-space:pre-line; }
+  .cheno-rec-item{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;
+  }
+  .cheno-rec-item:last-child{ border-bottom:none; }
+  .cheno-rec-item audio{ height:32px; max-width:170px; }
+
+  .small-btn.beat-playing{
+    background: rgba(212,175,55,0.25) !important;
+    border-color: var(--gold) !important;
+    color: var(--gold-light) !important;
+  }
+
+  /* ================= CHAT CHENO IA ================= */
+
+  .cheno-chat-modal{ max-width:380px; display:flex; flex-direction:column; height:70vh; padding:0; }
+  .cheno-chat-header{ padding:16px 18px 10px; font-weight:700; font-size:15px; border-bottom:1px solid var(--border); }
+  .cheno-chat-body{ flex:1; overflow-y:auto; padding:14px 18px; display:flex; flex-direction:column; gap:10px; }
+  .cheno-chat-msg{ max-width:80%; padding:10px 14px; border-radius:14px; font-size:13px; line-height:1.5; }
+  .cheno-chat-msg.user{ align-self:flex-end; background: linear-gradient(90deg, var(--pink), var(--purple)); color:#fff; }
+  .cheno-chat-msg.ai{ align-self:flex-start; background: rgba(255,255,255,0.06); color:#fff; }
+  .cheno-chat-msg.loading{ align-self:flex-start; color: var(--text-faint); font-style:italic; }
+  .cheno-chat-input-row{ display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--border); }
+  .cheno-chat-input-row input{
+    flex:1; background: var(--bg-deep); border:1px solid var(--border);
+    border-radius:20px; padding:10px 16px; color:#fff; font-size:13px;
+  }
+  .cheno-chat-input-row button{
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    color:#fff; border-radius:20px; padding:10px 18px; font-size:13px; font-weight:700;
+  }
+  .cheno-chat-close-row{ padding:10px 14px 14px; }
+
+</style>
+</head>
+
+<body>
+
+<!-- ÉCRAN D'OUVERTURE -->
+<div class="splash" id="splash">
+  <div class="splash-content">
+    <div class="splash-ring">
+      <img src="icon-512.png" alt="Cheno Label" class="splash-logo-img" onerror="this.style.display='none'">
+    </div>
+    <div class="splash-brand">
+      <h1>Cheno <span>Label</span></h1>
+      <p>TON UNIVERS MUSICAL</p>
+    </div>
+    <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
+    <div class="splash-status" id="splashStatus">Chargement des beats...</div>
+  </div>
+</div>
+
+<!-- CONNEXION -->
+<section class="login" id="login">
+  <div class="app-logo">🎤</div>
+  <h1>Bienvenue sur Cheno Label</h1>
+  <p>Crée, partage et découvre les talents</p>
+
+  <input type="email" id="loginEmail" class="login-input" placeholder="Adresse email" autocomplete="email">
+  <input type="password" id="loginPassword" class="login-input" placeholder="Mot de passe (6 caractères min)" autocomplete="current-password">
+  <div class="login-error" id="loginError"></div>
+
+  <button class="main-btn" id="btnLogin">🔵 Se connecter</button>
+  <button class="second-btn" id="btnSignup">Créer un compte</button>
+  <div class="gift">🎁 Nouveau compte : <strong>+100 Benjis</strong></div>
+</section>
+
+<!-- APPLICATION -->
+<div class="app hidden-view" id="app">
+
+  <header>
+    <div class="logo">🎤 Cheno Label</div>
+    <div class="wallet" id="walletHeader">🪙 100</div>
+  </header>
+
+  <div class="profile-mini">
+    <div class="avatar">🔥</div>
+    <div>
+      <h3 id="miniNameDisplay">Niamba Henoc</h3>
+      <p>Artiste débutant</p>
+    </div>
+  </div>
+
+  <section class="home" id="section-home">
+
+    <div class="hero-card">
+      <h1>Bienvenue Niamba Henoc 🎤</h1>
+      <p>Crée tes sons, gagne des Benjis et deviens un artiste reconnu.</p>
+      <button class="main-btn">Créer un son</button>
+    </div>
+
+    <div class="section-title">🔥 Tendances</div>
+    <div class="cards">
+      <div class="music-card">
+        <img src="images/beat1.jpg" onerror="this.style.display='none'">
+        <h3>Bobo Flow</h3>
+        <p>Afro Trap • 02:45</p>
+        <button class="small-btn" data-beat="bobo-flow">▶ Écouter</button>
+      </div>
+      <div class="music-card">
+        <img src="images/beat2.jpg" onerror="this.style.display='none'">
+        <h3>Dark Night</h3>
+        <p>Trap • 03:10</p>
+        <button class="small-btn" data-beat="dark-night">▶ Écouter</button>
+      </div>
+    </div>
+
+    <div class="section-title">🎧 Beats</div>
+    <div class="feature-card" id="section-beats">
+      <h2>🎵 Bibliothèque Beats</h2>
+      <p>25 beats gratuits disponibles hors ligne</p>
+      <button class="main-btn">Voir les beats</button>
+    </div>
+    <div class="feature-card premium-card">
+      <h2>💎 Beats Premium</h2>
+      <p>200 beats en ligne<br>Prix : 2 Benjis par beat</p>
+      <button class="main-btn">Débloquer</button>
+    </div>
+
+    <div class="section-title">🚀 Beat Teleport</div>
+    <div class="teleport-card">
+      <h2>🎤 Transforme ton son</h2>
+      <p>Fusionne ta voix avec un beat professionnel.</p>
+      <div class="price">💰 25 FCFA</div>
+      <button class="main-btn">Téléporter mon son</button>
+      <div class="reward">🎁 Récompense : +100 Benjis</div>
+    </div>
+
+    <div class="section-title">🎙️ Audio Lab</div>
+    <div class="feature-card">
+      <h2>✨ Améliore ta voix</h2>
+      <p>Rends ta voix plus professionnelle avec des effets studio.</p>
+      <div class="audio-buttons">
+        <button>🎚️ Modifier voix</button>
+        <button>🔥 Effet studio</button>
+        <button>🎧 Auto-tune</button>
+      </div>
+      <p style="margin-top:14px;">Prix modification : <strong style="color:#fff;">100 FCFA</strong></p>
+    </div>
+
+    <div class="section-title">🤖 CI - Cheno IA</div>
+    <div class="ci-card" id="section-ci">
+      <div class="ci-avatar">🤖</div>
+      <h2>Ton assistant rap intelligent</h2>
+      <p>Crée, améliore et développe tes idées musicales.</p>
+      <div class="ci-options">
+        <button id="btnTexteRap">✍️ Texte Rap<br>2 🪙</button>
+        <button>🎧 Correction son<br>Analyse audio</button>
+        <button>⚔️ Battle CI<br>Score ton flow</button>
+        <button id="btnChatCI">💬 Discuter<br>Avec Cheno IA</button>
+      </div>
+      <div class="offline">📴 Hors ligne : CI donne des conseils pré-enregistrés, mais la discussion n'est pas disponible.</div>
+    </div>
+
+   
