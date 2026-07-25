@@ -564,4 +564,663 @@
       <div class="offline">📴 Hors ligne : CI donne des conseils pré-enregistrés, mais la discussion n'est pas disponible.</div>
     </div>
 
-   
+    <div class="section-title">🎤 Studio</div>
+    <div class="studio-card" id="section-studio">
+      <h2>Mes créations</h2>
+      <div class="studio-buttons">
+        <button id="btnRecord">🎙️ Enregistrer</button>
+        <button id="btnMesSons">💾 Mes sons</button>
+        <button id="btnMesVoix">🎧 Mes voix</button>
+        <button>📤 Publier</button>
+      </div>
+    </div>
+
+    <div class="section-title">⚔️ Rap Battle</div>
+    <div class="battle-card">
+      <h2>Défie un artiste</h2>
+      <p>Compare ton flow, tes rimes et ton originalité.</p>
+      <button class="main-btn">Commencer un Battle</button>
+    </div>
+
+    <div class="section-title">🌍 Communauté</div>
+    <div class="community-card">
+      <h2>Publier ton œuvre</h2>
+      <p>Partage tes sons avec les artistes et les fans.</p>
+      <div class="post-stats"><span>❤️ Likes</span><span>👀 Vues</span><span>💬 Commentaires</span></div>
+      <button class="main-btn">Créer une publication</button>
+    </div>
+
+    <div class="section-title">🤝 Collaboration</div>
+    <div class="collab-card">
+      <h2>Trouve des artistes</h2>
+      <p>Travaille avec d'autres créateurs et crée des morceaux ensemble.</p>
+      <button class="main-btn">Collaborer</button>
+    </div>
+
+    <div class="section-title">🏆 Classement du jour</div>
+    <div class="ranking-card">
+      <h2>🔥 Top Artistes</h2>
+      <div class="rank">🥇 Artiste 1 <span>5000 🪙</span></div>
+      <div class="rank">🥈 Artiste 2 <span>3500 🪙</span></div>
+      <div class="rank">🥉 Artiste 3 <span>2000 🪙</span></div>
+      <p style="margin-top:10px;">Classement basé sur les Benjis, vues et likes.</p>
+    </div>
+
+    <div class="section-title">🪙 Cheno Wallet</div>
+    <div class="wallet-card">
+      <h2>Tes Benjis</h2>
+      <div class="big-coins" id="walletBig">🪙 100</div>
+      <p>🎁 Création de compte : +100 Benjis</p>
+      <p>👀 10 vues = +20 Benjis</p>
+      <p>🎧 Beat débloqué = 2 Benjis</p>
+      <button class="main-btn">Voir mes gains</button>
+    </div>
+
+    <div class="section-title">👤 Profil</div>
+    <div class="profile-card" id="section-profil">
+      <div class="big-avatar">🔥</div>
+      <h2 id="profileNameDisplay">Niamba Henoc</h2>
+      <p>🎤 Artiste Cheno Label</p>
+      <div class="profile-stats">
+        <div><strong>0</strong>Sons</div>
+        <div><strong>0</strong>Likes</div>
+        <div><strong>0</strong>Vues</div>
+      </div>
+      <button class="main-btn" id="btnEditProfile">Modifier profil</button>
+    </div>
+
+    <div class="section-title">💎 Premium</div>
+    <div class="premium-box">
+      <h2>Cheno Premium</h2>
+      <p>Accède aux fonctions avancées.</p>
+      <ul>
+        <li>✨ Effets voix avancés</li>
+        <li>🎧 Beats exclusifs</li>
+        <li>🚀 Plus de visibilité</li>
+      </ul>
+      <button class="main-btn">Activer Premium</button>
+    </div>
+
+    <div class="section-title">⚙️ Paramètres</div>
+    <div class="settings-card">
+      <button>🔔 Notifications</button>
+      <button>🔒 Confidentialité</button>
+      <button>🌙 Mode sombre</button>
+      <button>❓ Aide</button>
+      <button id="btnLogout" style="color:#ff6b6b;">🚪 Se déconnecter</button>
+    </div>
+
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="nav-active"><span>🏠</span>Accueil</button>
+    <button><span>🎧</span>Beats</button>
+    <button class="create-btn"><span>➕</span>Créer</button>
+    <button><span>🤖</span>CI</button>
+    <button><span>👤</span>Profil</button>
+  </nav>
+
+</div>
+
+<!-- SCRIPT -->
+<script type="module">
+
+// ----- FIREBASE (authentification par email/mot de passe) -----
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDEAkv1AWm09K4_r57M4lp38D5uFL8fTFg",
+  authDomain: "cheno-lab.firebaseapp.com",
+  projectId: "cheno-lab",
+  storageBucket: "cheno-lab.firebasestorage.app",
+  messagingSenderId: "832835913667",
+  appId: "1:832835913667:web:f5667dcf56483fa8c6df76"
+};
+
+const chenoFirebaseApp = initializeApp(firebaseConfig);
+const chenoAuth = getAuth(chenoFirebaseApp);
+
+
+// ----- SPLASH -----
+const chenoSplashMessages = ["Chargement des beats...","Préparation du studio...","Connexion à Cheno IA...","Presque prêt..."];
+let chenoSplashIndex = 0;
+const chenoSplashStatusEl = document.getElementById("splashStatus");
+const chenoSplashInterval = setInterval(() => {
+  chenoSplashIndex = (chenoSplashIndex + 1) % chenoSplashMessages.length;
+  if (chenoSplashStatusEl) chenoSplashStatusEl.textContent = chenoSplashMessages[chenoSplashIndex];
+}, 600);
+setTimeout(()=>{
+  clearInterval(chenoSplashInterval);
+  const splashEl = document.getElementById("splash");
+  splashEl.classList.add("fade-out");
+  setTimeout(()=>{ splashEl.style.display = "none"; }, 500);
+},2500);
+
+// ----- STOCKAGE SÉCURISÉ -----
+const chenoMemoryStore = {};
+let chenoStorageOK = true;
+try { localStorage.setItem("__chenoTest","1"); localStorage.removeItem("__chenoTest"); }
+catch(e){ chenoStorageOK = false; console.warn("localStorage indisponible, stockage temporaire utilisé."); }
+
+function chenoStorageGet(key){
+  if (chenoStorageOK){ try { return localStorage.getItem(key); } catch(e){ return chenoMemoryStore[key] ?? null; } }
+  return chenoMemoryStore[key] ?? null;
+}
+function chenoStorageSet(key, value){
+  if (chenoStorageOK){ try { localStorage.setItem(key, value); return; } catch(e){} }
+  chenoMemoryStore[key] = value;
+}
+
+// ----- TOAST -----
+let chenoToastEl = document.createElement("div");
+chenoToastEl.className = "cheno-toast";
+document.body.appendChild(chenoToastEl);
+let chenoToastTimer = null;
+function chenoToast(message){
+  chenoToastEl.textContent = message;
+  chenoToastEl.classList.add("show");
+  clearTimeout(chenoToastTimer);
+  chenoToastTimer = setTimeout(()=>{ chenoToastEl.classList.remove("show"); }, 2200);
+}
+
+// ----- WALLET -----
+function chenoGetBenjis(){ return parseInt(chenoStorageGet("chenoBenjis") || "100", 10); }
+function chenoSetBenjis(amount){ chenoStorageSet("chenoBenjis", amount); chenoRefreshWalletDisplays(); }
+function chenoAddBenjis(delta){ const n = Math.max(0, chenoGetBenjis() + delta); chenoSetBenjis(n); return n; }
+function chenoRefreshWalletDisplays(){
+  const amount = chenoGetBenjis();
+  const header = document.getElementById("walletHeader");
+  const big = document.getElementById("walletBig");
+  if (header) header.textContent = "🪙 " + amount;
+  if (big) big.textContent = "🪙 " + amount;
+}
+
+// ----- LOGIN (Firebase Auth : email + mot de passe) -----
+const loginSection = document.getElementById("login");
+const appSection = document.getElementById("app");
+const loginEmailEl = document.getElementById("loginEmail");
+const loginPasswordEl = document.getElementById("loginPassword");
+const loginErrorEl = document.getElementById("loginError");
+
+function chenoEnterApp(){
+  loginSection.classList.add("hidden-view");
+  appSection.classList.remove("hidden-view");
+  window.scrollTo(0,0);
+}
+
+function chenoShowLoginError(message){
+  if (loginErrorEl) loginErrorEl.textContent = message;
+}
+
+function chenoFirebaseErrorMessage(code){
+  const map = {
+    "auth/invalid-email": "Adresse email invalide.",
+    "auth/missing-password": "Entre un mot de passe.",
+    "auth/weak-password": "Le mot de passe doit faire au moins 6 caractères.",
+    "auth/email-already-in-use": "Un compte existe déjà avec cet email.",
+    "auth/invalid-credential": "Email ou mot de passe incorrect.",
+    "auth/wrong-password": "Email ou mot de passe incorrect.",
+    "auth/user-not-found": "Aucun compte avec cet email — crée un compte.",
+    "auth/too-many-requests": "Trop de tentatives, réessaie dans un moment.",
+    "auth/network-request-failed": "Pas de connexion internet."
+  };
+  return map[code] || "Une erreur est survenue, réessaie.";
+}
+
+const btnLogin = document.getElementById("btnLogin");
+const btnSignup = document.getElementById("btnSignup");
+
+if (btnLogin){
+  btnLogin.addEventListener("click", async ()=>{
+    chenoShowLoginError("");
+    const email = (loginEmailEl?.value || "").trim();
+    const password = loginPasswordEl?.value || "";
+    if (!email || !password){ chenoShowLoginError("Entre ton email et ton mot de passe."); return; }
+
+    btnLogin.textContent = "Connexion...";
+    try {
+      await signInWithEmailAndPassword(chenoAuth, email, password);
+      chenoToast("Connexion réussie 🎤");
+    } catch(err){
+      chenoShowLoginError(chenoFirebaseErrorMessage(err.code));
+    } finally {
+      btnLogin.textContent = "🔵 Se connecter";
+    }
+  });
+}
+
+if (btnSignup){
+  btnSignup.addEventListener("click", async ()=>{
+    chenoShowLoginError("");
+    const email = (loginEmailEl?.value || "").trim();
+    const password = loginPasswordEl?.value || "";
+    if (!email || !password){ chenoShowLoginError("Entre ton email et ton mot de passe."); return; }
+    if (password.length < 6){ chenoShowLoginError("Le mot de passe doit faire au moins 6 caractères."); return; }
+
+    btnSignup.textContent = "Création...";
+    try {
+      await createUserWithEmailAndPassword(chenoAuth, email, password);
+      chenoAddBenjis(100);
+      chenoToast("Compte créé ! +100 Benjis 🎁");
+    } catch(err){
+      chenoShowLoginError(chenoFirebaseErrorMessage(err.code));
+    } finally {
+      btnSignup.textContent = "Créer un compte";
+    }
+  });
+}
+
+// Reste connecté automatiquement si une session existe déjà
+onAuthStateChanged(chenoAuth, (user)=>{
+  if (user){
+    chenoEnterApp();
+  }
+});
+
+// Déconnexion (utilisée par le bouton dans Paramètres)
+function chenoLogout(){
+  signOut(chenoAuth).then(()=>{
+    chenoToast("Déconnecté 👋");
+    appSection.classList.add("hidden-view");
+    loginSection.classList.remove("hidden-view");
+    if (loginEmailEl) loginEmailEl.value = "";
+    if (loginPasswordEl) loginPasswordEl.value = "";
+  });
+}
+
+
+// ----- NAV DU BAS -----
+const chenoNavTargets = { 0:"section-home", 1:"section-beats", 2:"section-studio", 3:"section-ci", 4:"section-profil" };
+const navButtons = document.querySelectorAll(".bottom-nav button");
+navButtons.forEach((btn, i)=>{
+  btn.addEventListener("click", ()=>{
+    navButtons.forEach(b=>b.classList.remove("nav-active"));
+    btn.classList.add("nav-active");
+    const targetId = chenoNavTargets[i];
+    const targetEl = targetId ? document.getElementById(targetId) : null;
+    if (targetEl) targetEl.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+});
+
+// ----- MODAL -----
+function chenoOpenModal(title, innerHTML){
+  const overlay = document.createElement("div");
+  overlay.className = "cheno-modal-overlay";
+  overlay.innerHTML = `<div class="cheno-modal"><h3>${title}</h3>${innerHTML}<button class="cheno-modal-close">Fermer</button></div>`;
+  overlay.addEventListener("click",(e)=>{ if(e.target === overlay) document.body.removeChild(overlay); });
+  overlay.querySelector(".cheno-modal-close").addEventListener("click", ()=> document.body.removeChild(overlay));
+  document.body.appendChild(overlay);
+  return overlay;
+}
+
+// ----- MOTEUR DE BEATS (synthétisés en direct, sans fichier audio) -----
+let chenoAudioCtx = null;
+function chenoGetAudioCtx(){
+  if (!chenoAudioCtx) chenoAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (chenoAudioCtx.state === "suspended") chenoAudioCtx.resume();
+  return chenoAudioCtx;
+}
+
+function chenoPlayKick(ctx, time){
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.frequency.setValueAtTime(140, time);
+  osc.frequency.exponentialRampToValueAtTime(45, time + 0.15);
+  gain.gain.setValueAtTime(0.9, time);
+  gain.gain.exponentialRampToValueAtTime(0.01, time + 0.2);
+  osc.start(time); osc.stop(time + 0.2);
+}
+
+function chenoPlaySnare(ctx, time){
+  const bufferSize = ctx.sampleRate * 0.15;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1) * (1 - i/bufferSize);
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const bandpass = ctx.createBiquadFilter();
+  bandpass.type = "bandpass"; bandpass.frequency.value = 1800;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.7, time);
+  gain.gain.exponentialRampToValueAtTime(0.01, time + 0.15);
+  noise.connect(bandpass); bandpass.connect(gain); gain.connect(ctx.destination);
+  noise.start(time); noise.stop(time + 0.15);
+}
+
+function chenoPlayHihat(ctx, time, volume){
+  const bufferSize = ctx.sampleRate * 0.05;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1);
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const highpass = ctx.createBiquadFilter();
+  highpass.type = "highpass"; highpass.frequency.value = 7000;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(volume || 0.25, time);
+  gain.gain.exponentialRampToValueAtTime(0.01, time + 0.05);
+  noise.connect(highpass); highpass.connect(gain); gain.connect(ctx.destination);
+  noise.start(time); noise.stop(time + 0.05);
+}
+
+const chenoBeatPatterns = {
+  "bobo-flow": { bpm: 96,  kick:[0,6,10], snare:[4,12], hihat:[0,2,4,6,8,10,12,14] },
+  "dark-night":{ bpm: 140, kick:[0,3,8,11], snare:[4,12], hihat:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15] }
+};
+
+let chenoActiveBeat = { name:null, timer:null };
+
+function chenoStopBeat(){
+  if (chenoActiveBeat.timer) clearInterval(chenoActiveBeat.timer);
+  document.querySelectorAll('[data-beat]').forEach(b=>{
+    b.classList.remove("beat-playing");
+    b.textContent = "▶ Écouter";
+  });
+  chenoActiveBeat = { name:null, timer:null };
+}
+
+function chenoPlayBeat(name, btn){
+  const ctx = chenoGetAudioCtx();
+
+  if (chenoActiveBeat.name === name){
+    chenoStopBeat();
+    return;
+  }
+  chenoStopBeat();
+
+  const pattern = chenoBeatPatterns[name];
+  if (!pattern) return;
+
+  const stepDuration = 60 / pattern.bpm / 4; // 16th notes
+  let step = 0;
+
+  document.querySelectorAll('[data-beat]').forEach(b=>{ b.classList.remove("beat-playing"); b.textContent = "▶ Écouter"; });
+  btn.classList.add("beat-playing");
+  btn.textContent = "⏸ Pause";
+
+  chenoActiveBeat.timer = setInterval(()=>{
+    const time = ctx.currentTime;
+    if (pattern.kick.includes(step % 16)) chenoPlayKick(ctx, time);
+    if (pattern.snare.includes(step % 16)) chenoPlaySnare(ctx, time);
+    if (pattern.hihat.includes(step % 16)) chenoPlayHihat(ctx, time, 0.18);
+    step++;
+  }, stepDuration * 1000);
+
+  chenoActiveBeat.name = name;
+}
+
+document.querySelectorAll('[data-beat]').forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    chenoPlayBeat(btn.dataset.beat, btn);
+  });
+});
+
+// ----- ENREGISTREUR VOCAL (vrai micro) -----
+let chenoMediaRecorder = null;
+let chenoRecordedChunks = [];
+let chenoIsRecording = false;
+const chenoRecordings = [];
+
+async function chenoToggleRecording(){
+  const btn = document.getElementById("btnRecord");
+
+  if (chenoIsRecording){
+    chenoMediaRecorder.stop();
+    chenoIsRecording = false;
+    btn.textContent = "🎙️ Enregistrer";
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    chenoToast("Micro non disponible sur ce navigateur");
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    chenoRecordedChunks = [];
+    chenoMediaRecorder = new MediaRecorder(stream);
+
+    chenoMediaRecorder.ondataavailable = (e)=>{ if (e.data.size > 0) chenoRecordedChunks.push(e.data); };
+
+    chenoMediaRecorder.onstop = ()=>{
+      const blob = new Blob(chenoRecordedChunks, { type:"audio/webm" });
+      const url = URL.createObjectURL(blob);
+      const num = chenoRecordings.length + 1;
+      chenoRecordings.push({ name:"Son " + num, url });
+      chenoToast("🎙️ Enregistrement sauvegardé (" + "Son " + num + ")");
+      stream.getTracks().forEach(t=>t.stop());
+    };
+
+    chenoMediaRecorder.start();
+    chenoIsRecording = true;
+    btn.textContent = "⏹ Arrêter";
+    chenoToast("🔴 Enregistrement en cours...");
+  } catch(err){
+    chenoToast("Accès micro refusé — autorise le micro dans les réglages");
+  }
+}
+
+const btnRecordEl = document.getElementById("btnRecord");
+if (btnRecordEl) btnRecordEl.addEventListener("click", chenoToggleRecording);
+
+function chenoShowRecordings(){
+  if (chenoRecordings.length === 0){
+    chenoOpenModal("🎧 Mes sons", "<p>Aucun enregistrement pour l'instant. Appuie sur 🎙️ Enregistrer pour créer ton premier son.</p>");
+    return;
+  }
+  const items = chenoRecordings.map(r =>
+    `<div class="cheno-rec-item"><span>${r.name}</span><audio controls src="${r.url}"></audio></div>`
+  ).join("");
+  chenoOpenModal("🎧 Mes sons", `<div>${items}</div>`);
+}
+
+const btnMesSonsEl = document.getElementById("btnMesSons");
+const btnMesVoixEl = document.getElementById("btnMesVoix");
+if (btnMesSonsEl) btnMesSonsEl.addEventListener("click", chenoShowRecordings);
+if (btnMesVoixEl) btnMesVoixEl.addEventListener("click", chenoShowRecordings);
+
+// ----- CHENO IA : APPEL RÉEL À L'IA (Gemini via fonction serverless) -----
+
+async function chenoCallAI(mode, message, history){
+  const response = await fetch("/api/cheno-ia", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode, message, history })
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Erreur IA");
+  return data.text;
+}
+
+// Textes de secours si l'API est indisponible (hors ligne, quota, etc.)
+const chenoRapFallbackLines = [
+  "Direction Bobo-Dioulasso, j'représente ma ville avec fierté",
+  "Le mic dans ma main, chaque mot est médité",
+  "Du bitume à la scène, j'ai tracé mon chemin",
+  "Cheno Label dans le sang, on écrit notre destin",
+  "Flow qui vient du cœur, rimes bien ficelées",
+  "On monte les marches une à une, jamais essoufflés"
+];
+
+function chenoFallbackRapText(){
+  return [...chenoRapFallbackLines].sort(()=>Math.random()-0.5).slice(0,6).join("\n");
+}
+
+async function chenoHandleTexteRap(){
+  const balance = chenoGetBenjis();
+  if (balance < 2){
+    chenoToast("Benjis insuffisants 🪙 — il te faut 2 Benjis");
+    return;
+  }
+
+  const modal = chenoOpenModal("✍️ Ton texte Cheno IA", `<p id="chenoRapOutput">Génération en cours...</p>`);
+
+  try {
+    const lyrics = await chenoCallAI("rap");
+    chenoAddBenjis(-2);
+    modal.querySelector("#chenoRapOutput").textContent = lyrics;
+    chenoToast("Texte généré ! -2 Benjis");
+  } catch(err){
+    console.warn("Cheno IA indisponible, texte de secours utilisé :", err.message);
+    chenoAddBenjis(-2);
+    modal.querySelector("#chenoRapOutput").textContent = chenoFallbackRapText();
+    chenoToast("Mode hors ligne : texte de secours -2 Benjis");
+  }
+}
+
+const btnTexteRapEl = document.getElementById("btnTexteRap");
+if (btnTexteRapEl) btnTexteRapEl.addEventListener("click", chenoHandleTexteRap);
+
+// ----- CHAT AVEC CHENO IA -----
+let chenoChatHistory = [];
+
+function chenoOpenChat(){
+  const overlay = document.createElement("div");
+  overlay.className = "cheno-modal-overlay";
+  overlay.innerHTML = `
+    <div class="cheno-modal cheno-chat-modal">
+      <div class="cheno-chat-header">🤖 Cheno IA</div>
+      <div class="cheno-chat-body" id="chenoChatBody"></div>
+      <div class="cheno-chat-input-row">
+        <input type="text" id="chenoChatInput" placeholder="Écris ton message...">
+        <button id="chenoChatSend">Envoyer</button>
+      </div>
+      <div class="cheno-chat-close-row">
+        <button class="cheno-modal-close" style="width:100%;">Fermer</button>
+      </div>
+    </div>
+  `;
+  overlay.addEventListener("click",(e)=>{ if(e.target === overlay) document.body.removeChild(overlay); });
+  overlay.querySelector(".cheno-modal-close").addEventListener("click", ()=> document.body.removeChild(overlay));
+  document.body.appendChild(overlay);
+
+  const body = overlay.querySelector("#chenoChatBody");
+  const input = overlay.querySelector("#chenoChatInput");
+  const sendBtn = overlay.querySelector("#chenoChatSend");
+
+  function renderHistory(){
+    body.innerHTML = chenoChatHistory.map(turn =>
+      `<div class="cheno-chat-msg ${turn.role === "assistant" ? "ai" : "user"}">${turn.text}</div>`
+    ).join("") || `<div class="cheno-chat-msg ai">Salut 🎤 Je suis Cheno IA. Pose-moi une question sur le rap, le flow, ou demande-moi de l'aide pour tes textes !</div>`;
+    body.scrollTop = body.scrollHeight;
+  }
+  renderHistory();
+
+  async function sendMessage(){
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    chenoChatHistory.push({ role:"user", text });
+    renderHistory();
+
+    const loadingEl = document.createElement("div");
+    loadingEl.className = "cheno-chat-msg loading";
+    loadingEl.textContent = "Cheno IA écrit...";
+    body.appendChild(loadingEl);
+    body.scrollTop = body.scrollHeight;
+
+    try {
+      const reply = await chenoCallAI("chat", text, chenoChatHistory.slice(0,-1));
+      chenoChatHistory.push({ role:"assistant", text: reply });
+    } catch(err){
+      chenoChatHistory.push({ role:"assistant", text: "Désolé, je suis hors ligne pour le moment. Réessaie plus tard 🙏" });
+    }
+    renderHistory();
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+  input.addEventListener("keydown", (e)=>{ if (e.key === "Enter") sendMessage(); });
+}
+
+const btnChatCIEl = document.getElementById("btnChatCI");
+if (btnChatCIEl) btnChatCIEl.addEventListener("click", chenoOpenChat);
+
+// ----- PROFIL : renommage réel -----
+function chenoUpdateNameDisplays(name){
+  const profileName = document.getElementById("profileNameDisplay");
+  const miniName = document.getElementById("miniNameDisplay");
+  const heroTitle = document.querySelector(".hero-card h1");
+  if (profileName) profileName.textContent = name;
+  if (miniName) miniName.textContent = name;
+  if (heroTitle) heroTitle.textContent = "Bienvenue " + name + " 🎤";
+}
+
+function chenoHandleEditProfile(){
+  const current = chenoStorageGet("chenoUser") || "Niamba Henoc";
+  const newName = prompt("Ton nom d'artiste :", current);
+  if (newName && newName.trim()){
+    chenoStorageSet("chenoUser", newName.trim());
+    chenoUpdateNameDisplays(newName.trim());
+    chenoToast("Profil mis à jour ✅");
+  }
+}
+
+const btnEditProfileEl = document.getElementById("btnEditProfile");
+if (btnEditProfileEl) btnEditProfileEl.addEventListener("click", chenoHandleEditProfile);
+
+const btnLogoutEl = document.getElementById("btnLogout");
+if (btnLogoutEl) btnLogoutEl.addEventListener("click", chenoLogout);
+
+// ----- ACTIONS DES BOUTONS -----
+function chenoHandleAction(btn){
+  const text = btn.innerText.trim();
+
+  if (text.includes("Débloquer")){
+    const balance = chenoGetBenjis();
+    if (balance >= 2){ chenoAddBenjis(-2); chenoToast("Beat débloqué ! -2 Benjis 🎧"); }
+    else { chenoToast("Benjis insuffisants 🪙"); }
+    return true;
+  }
+  if (text.includes("Créer un son")){ chenoToast("🎙️ Ouverture du studio..."); return true; }
+  if (text.includes("Téléporter mon son")){ chenoToast("💰 Paiement Mobile Money à venir — 25 FCFA"); return true; }
+  if (text.includes("Modifier voix") || text.includes("Effet studio") || text.includes("Auto-tune")){ chenoToast("🎚️ Audio Lab bientôt disponible (100 FCFA)"); return true; }
+  if (text.includes("Correction son") || text.includes("Battle CI") || text.includes("Mode vocal")){ chenoToast("🤖 Cheno IA arrive bientôt"); return true; }
+  if (text.includes("Commencer un Battle")){ chenoToast("⚔️ Recherche d'un adversaire..."); return true; }
+  if (text.includes("Créer une publication")){ chenoToast("📤 Partage bientôt disponible"); return true; }
+  if (text.includes("Collaborer")){ chenoToast("🤝 Recherche de créateurs..."); return true; }
+  if (text.includes("Voir mes gains")){ chenoToast("🪙 Solde : " + chenoGetBenjis() + " Benjis"); return true; }
+  if (text.includes("Activer Premium")){ chenoToast("💎 Paiement Mobile Money à venir"); return true; }
+  if (["Notifications","Confidentialité","Mode sombre","Aide"].some(w=>text.includes(w))){ chenoToast("⚙️ " + text + " — bientôt disponible"); return true; }
+
+  return false;
+}
+
+const chenoRealHandlerIds = ["btnLogin","btnSignup","btnRecord","btnMesSons","btnMesVoix","btnTexteRap","btnEditProfile","btnLogout","btnChatCI"];
+
+document.querySelectorAll("button").forEach(btn=>{
+  if (chenoRealHandlerIds.includes(btn.id)) return;
+  if (btn.dataset.beat) return;
+  if (btn.closest(".bottom-nav")) return;
+  btn.addEventListener("click",()=>{
+    console.log("Action Cheno Label : " + btn.innerText);
+    const handled = chenoHandleAction(btn);
+    if (!handled) chenoToast("Fonctionnalité bientôt disponible 🚀");
+  });
+});
+
+// ----- INIT -----
+if (!chenoStorageGet("chenoBenjis")) chenoStorageSet("chenoBenjis", 100);
+chenoRefreshWalletDisplays();
+if (!chenoStorageGet("chenoUser")) chenoStorageSet("chenoUser", "Niamba Henoc");
+console.log("Bienvenue sur Cheno Label 🎤");
+
+// ----- SERVICE WORKER -----
+if ("serviceWorker" in navigator){
+  navigator.serviceWorker.register("service-worker.js")
+    .then(()=>{ console.log("Cheno Label mode hors ligne activé 🔥"); })
+    .catch((e)=>{ console.warn("Service worker non disponible :", e.message); });
+}
+
+</script>
+
+</body>
+</html>
